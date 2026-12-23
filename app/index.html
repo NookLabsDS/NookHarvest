@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NookHarvest</title>
+<meta name="nookharvest-version" content="1.1.0">
 <meta name="claude:search" content="NookHarvest, agenda dell'orto giorno per giorno: per ogni data mostra cosa seminare in semenzaio, cosa seminare in piena terra, cosa trapiantare e cosa raccogliere, con calendario annuale delle colture, schede di coltivazione e un pianificatore che calcola quando seminare per trapiantare nel periodo giusto. Registro delle proprie semine con promemoria di germinazione, trapianto e raccolta, piantine messe a dimora, kg raccolti con prezzo al kg modificabile e valore in euro del raccolto, foto allegate e illustrazioni su come fare e conservare i semi e il raccolto. Come un almanacco o un lunario dell'orto, su fondo verde foglia e terra.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -244,7 +245,7 @@ table.res input{width:86px;min-height:40px;border-radius:8px;border:1px solid va
   <div class="tools" id="bkTools"><button class="btn" id="exp">Esporta backup</button><label class="upl">Importa backup<input type="file" id="imp" accept="application/json,.json"></label></div></div>
 </section>
 <div class="lb" id="lb" role="dialog" aria-label="Foto"><img id="lbImg" alt=""></div>
-<p class="sync wrap" id="sync">Dati salvati su questo dispositivo.</p>
+<p class="sync wrap" id="sync">Dati salvati su questo dispositivo.</p><script>{const v=document.querySelector('meta[name=nookharvest-version]');if(v)document.getElementById('sync').textContent+=' · NookHarvest '+v.content}</script>
 </main>
 <div class="toast" id="toast" role="status"><span id="toastT"></span><button id="undo">Annulla</button></div>
 
@@ -401,7 +402,8 @@ try{const s=JSON.parse(localStorage.getItem('orto.v1')||'null');if(s)st=Object.a
 let db=null,ref=null,timer=0;
 function save(){try{localStorage.setItem('orto.v1',JSON.stringify(st))}catch(e){}
   if(ref){clearTimeout(timer);timer=setTimeout(()=>ref.set(JSON.parse(JSON.stringify(st))).then(()=>sync('Dati salvati nel tuo account: li ritrovi su tutti i dispositivi.')).catch(()=>sync('Salvataggio online non riuscito: dati tenuti su questo dispositivo.')),600)}}
-const sync=t=>{document.getElementById('sync').textContent=t};
+const APPV=(document.querySelector('meta[name=nookharvest-version]')||{}).content||'';
+const sync=t=>{document.getElementById('sync').textContent=t+(APPV?' · NookHarvest '+APPV:'')};
 let cur=pd(ymd(new Date()));
 
 /* ---------- vista giorno ---------- */

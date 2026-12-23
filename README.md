@@ -56,6 +56,18 @@ npm install
 
 Crea `dist/NookHarvest-Windows.zip`, pronto da distribuire. Lo zip scaricabile è nella sezione **Releases**.
 
+## Aggiornamenti automatici
+
+L'app Windows non va mai reinstallata: a ogni avvio (e ogni 6 ore mentre è aperta) scarica `app/index.html` dal ramo `main` di questa repo. Se la versione è più nuova la usa subito; se l'app è già aperta chiede «Aggiorna ora / Più tardi». Senza internet usa l'ultima versione scaricata.
+
+Per pubblicare un aggiornamento:
+
+1. modifica `app/index.html`;
+2. aumenta il numero in `<meta name="nookharvest-version" content="1.1.0">`;
+3. fai il push su `main`.
+
+Il numero di versione si vede in fondo all'app. Solo se cambia `app/main.js` serve un nuovo zip nelle Releases.
+
 ## Note
 
 Le date di semina e trapianto sono medie per la pianura padana e si spostano in base alla zona scelta. I prezzi di vendita sono indicativi e si possono cambiare dall'app.
