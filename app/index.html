@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NookHarvest</title>
+<meta name="claude:search" content="NookHarvest, agenda dell'orto giorno per giorno: per ogni data mostra cosa seminare in semenzaio, cosa seminare in piena terra, cosa trapiantare e cosa raccogliere, con calendario annuale delle colture, schede di coltivazione e un pianificatore che calcola quando seminare per trapiantare nel periodo giusto. Registro delle proprie semine con promemoria di germinazione, trapianto e raccolta, piantine messe a dimora, kg raccolti con prezzo al kg modificabile e valore in euro del raccolto, foto allegate e illustrazioni su come fare e conservare i semi e il raccolto. Come un almanacco o un lunario dell'orto, su fondo verde foglia e terra.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: pratico e caldo, come il quaderno di un ortolano esperto
+   IDEA: un lunario dell'orto / bustina di semi: la pagina del giorno con le cose da fare
+   PICTURE: l'agenda del giorno stessa, con file d'orto disegnate nella testata
+   COLOUR/TYPE: verde foglia profondo, terra calda, pomodoro come accento; Fraunces + Instrument Sans
+   LAYOUT: testata con data e navigazione, schede in alto, una colonna calma sotto */
+:root{color-scheme:light dark;--bg:light-dark(#f6f7f2,#0f1a12);--card:light-dark(#fff,#17251a);--ink:light-dark(#18231a,#e8efe6);--mute:light-dark(#5c6a5e,#9fb0a2);--line:light-dark(#dde3d8,#2a3a2d);--leaf:#1f5c34;--leaf2:light-dark(#2e7d4a,#5cbf7c);--soil:light-dark(#7a5232,#c79a6f);--tom:#e0442b;--sun:light-dark(#d99a1e,#f0c050);--chip:light-dark(#eef2ea,#203024)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.08;margin:0;text-wrap:balance}
+button,select,input{font:inherit;color:inherit}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:900px;margin:0 auto;padding:0 max(4vw,14px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--leaf);color:#f2f7ef;position:relative;overflow:hidden}
+.top .wrap{position:relative;padding-top:22px;padding-bottom:18px}
+.top svg.rows{position:absolute;right:-10px;bottom:0;width:min(46%,380px);height:100%;opacity:.9;pointer-events:none}
+.brand{font-size:14px;opacity:.85;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.brand select{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 8px;color:#fff;min-height:36px}
+.brand select option{color:#18231a}
+.day{font-size:clamp(30px,6vw,46px);margin:10px 0 4px;color:#fff;max-width:14ch}
+.sub{opacity:.85;font-size:15px}
+.nav{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;align-items:center;position:relative}
+.nav button,.nav input{min-height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;padding:0 14px;cursor:pointer}
+.nav input{padding:0 10px;color-scheme:dark}
+.nav .today{background:#fff;color:var(--leaf);font-weight:600;border-color:#fff}
+.tabs{display:flex;gap:4px;overflow-x:auto;background:var(--leaf);padding:0 max(4vw,14px);scrollbar-width:none}
+.tabs a{flex:none;color:#cfe3d3;text-decoration:none;padding:12px 14px;border-radius:10px 10px 0 0;font-weight:600;font-size:15px}
+.tabs a[aria-current=page]{background:var(--bg);color:var(--ink)}
+</style>
+<header class="top">
+  <svg class="rows" viewBox="0 0 380 200" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+    <defs>
+      <g id="sp"><path d="M0 0 C-2 -10 -10 -14 -16 -12 C-12 -6 -6 -2 0 0Z" fill="#7fd08f"/><path d="M0 0 C2 -12 12 -16 18 -13 C13 -6 6 -2 0 0Z" fill="#5cbf7c"/><path d="M0 2 V-8" stroke="#a6e3b0" stroke-width="2"/></g>
+    </defs>
+    <path d="M40 200 L180 90 L380 90 L380 200Z" fill="#163f25"/>
+    <g fill="#7a5232"><path d="M80 200 L196 104 L230 104 L150 200Z"/><path d="M200 200 L250 104 L285 104 L270 200Z"/><path d="M320 200 L305 104 L340 104 L380 170 L380 200Z"/></g>
+    <g fill="#5d3e25"><path d="M150 200 L230 104 L236 104 L162 200Z"/><path d="M270 200 L285 104 L291 104 L282 200Z"/></g>
+    <use href="#sp" x="213" y="112" transform="scale(1)"/><use href="#sp" x="196" y="135"/><use href="#sp" x="172" y="164"/><use href="#sp" x="140" y="196"/>
+    <use href="#sp" x="268" y="112"/><use href="#sp" x="263" y="140"/><use href="#sp" x="256" y="172"/>
+    <use href="#sp" x="322" y="112"/><use href="#sp" x="330" y="140"/><use href="#sp" x="342" y="170"/>
+    <circle cx="330" cy="40" r="18" fill="#f0c050" opacity=".9"/>
+  </svg>
+  <div class="wrap">
+    <div class="brand"><span><b>Nook</b>Harvest</span>
+      <select id="zona" aria-label="Zona climatica">
+        <option value="nord">Nord Italia, pianura</option>
+        <option value="monte">Collina / montagna</option>
+        <option value="centro">Centro Italia</option>
+        <option value="sud">Sud e isole</option>
+      </select>
+    </div>
+    <h1 class="day" id="dayTitle">Oggi</h1>
+    <div class="sub" id="daySub"></div>
+    <div class="nav">
+      <button id="prev" aria-label="Giorno precedente">‹ Ieri</button>
+      <button id="today" class="today">Oggi</button>
+      <button id="next" aria-label="Giorno successivo">Domani ›</button>
+      <input type="date" id="pick" aria-label="Scegli una data">
+    </div>
+  </div>
+</header>
+<nav class="tabs" id="tabs">
+  <a href="#oggi">Giorno per giorno</a><a href="#calendario">Calendario</a><a href="#colture">Colture</a><a href="#pianifica">Pianifica</a><a href="#semine">Le mie semine</a><a href="#raccolto">Raccolto e guadagno</a>
+</nav>
+
+<style>
+main{padding:18px 0 60px}
+.view{display:none}.view.on{display:block}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 16px 6px;margin-bottom:14px}
+.sec h2{font-size:22px;display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.sec .hint{color:var(--mute);font-size:14px;margin:0 0 8px}
+.badge{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;color:#fff;font:600 13px "Instrument Sans";flex:none}
+.it{display:flex;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.it:first-of-type{border-top:0}
+.it .dot{width:12px;height:12px;border-radius:50%;flex:none}
+.it .nm{font-weight:600;flex:1 1 160px}
+.it .nm small{display:block;font-weight:400;color:var(--mute);font-size:14px}
+.tag{font-size:13px;padding:3px 9px;border-radius:99px;background:var(--chip);white-space:nowrap}
+.tag.w{background:light-dark(#fde6e1,#4a2019);color:light-dark(#a3271a,#ffb4a6)}
+.tag.g{background:light-dark(#e1f3e6,#1d3a25);color:light-dark(#1f5c34,#8fdca5)}
+.tag.y{background:light-dark(#fbf0d4,#3c3217);color:light-dark(#7a5510,#f0c96a)}
+.btn{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--leaf2);background:transparent;color:var(--leaf2);font-weight:600;cursor:pointer;white-space:nowrap}
+.btn.solid{background:var(--leaf2);color:#fff;border-color:var(--leaf2)}
+.btn.del{border-color:var(--line);color:var(--mute)}
+.empty{color:var(--mute);padding:6px 0 12px;margin:0}
+.filt{display:flex;align-items:center;gap:8px;margin:0 0 14px;font-size:15px;color:var(--mute)}
+.filt input{width:20px;height:20px;accent-color:var(--leaf2)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+ul.jobs{margin:4px 0 12px;padding-left:20px}ul.jobs li{margin:4px 0}
+.moon{display:flex;gap:14px;align-items:center;padding:4px 0 12px}
+.moon svg{width:56px;height:56px;flex:none}
+</style>
+<main class="wrap">
+<section class="view" id="v-oggi">
+  <label class="filt" id="filtWrap"><input type="checkbox" id="soloMie"> Mostra solo le colture del mio orto</label>
+  <div id="oggiBody"></div>
+</section>
+
+<style>
+.cal{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:16px}
+.cal table{border-collapse:collapse;font-size:13px;min-width:760px;width:100%}
+.cal th,.cal td{padding:0;border-bottom:1px solid var(--line);text-align:center}
+.cal th{font-weight:600;color:var(--mute);padding:8px 0;font-size:12px}
+.cal td.n,.cal th.n{text-align:left;padding:6px 10px;position:sticky;left:0;background:var(--card);font-weight:600;font-size:14px;white-space:nowrap;z-index:1;width:130px}
+.cal td.c{width:26px;height:30px;vertical-align:middle;padding:0 1px}
+.cal td.c.now,.cal th.now{background:light-dark(#fff6dd,#2c2a18)}
+.cal td.c.m0{border-left:1px solid var(--line)}
+.bars{display:flex;flex-direction:column;gap:2px}
+.bars i{display:block;height:5px;border-radius:2px}
+.leg{display:flex;flex-wrap:wrap;gap:14px;margin:0 0 12px;font-size:14px;color:var(--mute)}
+.leg span{display:flex;align-items:center;gap:6px}.leg i{width:18px;height:6px;border-radius:2px;display:inline-block}
+</style>
+<section class="view" id="v-calendario">
+  <h2 style="font-size:28px;margin-bottom:6px">Calendario dell'anno</h2>
+  <p class="hint" style="color:var(--mute);margin:0 0 10px">Ogni mese è diviso in due metà. La colonna evidenziata è il periodo della data scelta.</p>
+  <div class="leg"><span><i style="background:var(--sun)"></i>Semenzaio</span><span><i style="background:var(--soil)"></i>Semina in piena terra</span><span><i style="background:var(--leaf2)"></i>Trapianto</span><span><i style="background:var(--tom)"></i>Raccolta</span></div>
+  <div class="cal"><table id="calT"></table></div>
+</section>
+
+<style>
+.search{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px;margin-bottom:12px}
+details.crop{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px}
+details.crop summary{list-style:none;display:flex;gap:12px;align-items:center;padding:14px 16px;cursor:pointer;min-height:56px}
+details.crop summary::-webkit-details-marker{display:none}
+details.crop summary .nm{font-weight:600;flex:1}
+details.crop summary small{color:var(--mute);font-weight:400}
+.det{padding:0 16px 14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:4px 20px;font-size:15px}
+.det p{margin:4px 0}.det b{font-weight:600}
+.det .full{grid-column:1/-1}
+.box{grid-column:1/-1;background:var(--chip);border-radius:12px;padding:12px 14px;margin-top:8px}
+.box h3{font-size:18px;margin-bottom:8px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:6px 0}
+.steps figure{margin:0;background:var(--card);border-radius:10px;padding:10px;font-size:14px;line-height:1.4}
+.steps svg{width:100%;height:84px;display:block;margin-bottom:6px}
+.steps b{color:var(--leaf2);margin-right:4px}
+.mine{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
+.mine input{width:20px;height:20px;accent-color:var(--leaf2)}
+</style>
+<section class="view" id="v-colture">
+  <input class="search" id="q" type="search" placeholder="Cerca una coltura (es. pomodoro, cavolo…)">
+  <div id="coltList"></div>
+</section>
+
+<style>
+.plan{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin:12px 0}
+.form label{display:grid;gap:6px;font-weight:600;font-size:15px}
+.form select,.form input{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px}
+.res{border-radius:14px;background:var(--chip);padding:16px;margin:8px 0 12px}
+.res .big{font-family:Fraunces,Georgia,serif;font-size:clamp(28px,6vw,40px);line-height:1.05;color:var(--leaf2);margin:4px 0}
+.tl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.tl div{border-top:4px solid var(--sun);padding-top:6px;font-size:14px}
+.tl div:nth-child(2){border-color:var(--leaf2)}.tl div:nth-child(3){border-color:var(--tom)}
+.tl b{display:block;font-size:15px}
+</style>
+<section class="view" id="v-pianifica">
+  <div class="plan">
+    <h2 style="font-size:28px">Quando seminare per trapiantare al momento giusto</h2>
+    <div class="form">
+      <label>Coltura<select id="pC"></select></label>
+      <label>Voglio trapiantare il<input type="date" id="pT"></label>
+    </div>
+    <div class="res" id="pRes"></div>
+    <button class="btn solid" id="pAdd">Aggiungi alle mie semine come promemoria</button>
+  </div>
+  <div class="plan" style="margin-top:14px">
+    <h2 style="font-size:22px">Piano consigliato per le colture del mio orto</h2>
+    <p class="hint" style="color:var(--mute);margin:6px 0 10px">Data di semina in semenzaio per avere le piantine pronte all'inizio del prossimo periodo di trapianto. Scegli le tue colture nella scheda Colture.</p>
+    <div id="pAll"></div>
+  </div>
+</section>
+
+<style>
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;display:flex;gap:14px;align-items:center;transition:transform .25s;z-index:9;max-width:calc(100% - 24px)}
+.toast.on{transform:translateX(-50%) translateY(0)}
+.toast button{background:none;border:0;color:var(--sun);font-weight:600;cursor:pointer;min-height:40px}
+.sync{font-size:13px;color:var(--mute);margin:16px 0 0}
+</style>
+<section class="view" id="v-semine">
+  <div class="sec"><h2>Le mie semine</h2><p class="hint">Registra le semine dalla pagina del giorno (pulsante «Ho seminato») o dal pianificatore: l'app calcola germinazione, trapianto e prima raccolta. Tocca una semina per segnare le piantine messe a dimora, i kg raccolti e allegare foto.</p><div id="semList"></div></div>
+</section>
+
+<style>
+details.ent{border-top:1px solid var(--line)}
+details.ent:first-child{border-top:0}
+details.ent>summary{list-style:none;cursor:pointer}
+details.ent>summary::-webkit-details-marker{display:none}
+details.ent>summary .it{border:0}
+.ed{padding:4px 0 16px 24px;display:grid;gap:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.row label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.row input{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 10px;font-size:16px;width:150px}
+.hv{display:flex;flex-wrap:wrap;gap:6px}
+.hv span{background:var(--chip);border-radius:99px;padding:4px 6px 4px 12px;font-size:14px;display:flex;gap:6px;align-items:center;white-space:nowrap}
+.hv button{border:0;background:none;color:var(--mute);cursor:pointer;min-width:28px;min-height:28px;font-size:16px}
+.ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.ph figure{margin:0;position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--chip)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in}
+.ph button{position:absolute;top:4px;right:4px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;cursor:pointer}
+.upl{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;border:1px dashed var(--leaf2);color:var(--leaf2);font-weight:600;cursor:pointer}
+.upl input{display:none}
+.val{font-weight:600;color:var(--leaf2)}
+.lb{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;place-items:center;z-index:20;padding:16px}
+.lb.on{display:grid}.lb img{max-width:100%;max-height:100%;border-radius:8px}
+</style>
+
+<style>
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px;margin-bottom:14px}
+.kpi div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.kpi b{display:block;font-family:Fraunces,Georgia,serif;font-size:clamp(28px,6vw,40px);line-height:1.05;color:var(--leaf2);white-space:nowrap}
+.kpi div:first-child{background:var(--leaf);color:#e6f1e8;border-color:var(--leaf)}.kpi div:first-child b{color:#fff}
+.kpi span{font-size:14px;color:inherit;opacity:.85}
+table.res{width:100%;border-collapse:collapse;font-size:15px}
+table.res th{text-align:left;color:var(--mute);font-weight:600;font-size:13px;padding:8px 6px;border-bottom:1px solid var(--line)}
+table.res td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.res td.r,table.res th.r{text-align:right;white-space:nowrap}
+table.res input{width:86px;min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:0 8px;text-align:right;font-size:16px}
+.bar{height:8px;border-radius:4px;background:var(--leaf2);margin-top:4px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+</style>
+<section class="view" id="v-raccolto">
+  <div class="kpi" id="kpi"></div>
+  <div class="sec"><h2>Quanto vale il tuo orto</h2><p class="hint">Guadagno = kg raccolti × prezzo di vendita − piantine comprate − bustine di semi. I prezzi di vendita partono da valori indicativi da negozio: correggili con i tuoi. L'acquisto a piantina vale per le piantine comprate pronte; i semi in busta si contano a parte (bustine × prezzo).</p><div class="scroll"><table class="res stack" id="resT"></table></div>
+  </div>
+  <div class="sec"><h2>Spese dell'orto</h2><p class="hint">Concime, terriccio, attrezzi, acqua, trattamenti: tutto quello che spendi per portare avanti l'orto. Entra nel guadagno netto.</p>
+  <form class="row" id="spF" style="margin-bottom:12px"><label>Data<input type="date" id="spD"></label><label>Categoria<select id="spC" style="min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 10px;font-size:16px"><option>Semi e piantine</option><option>Concime</option><option>Terriccio</option><option>Attrezzi</option><option>Acqua e irrigazione</option><option>Trattamenti</option><option>Teli e protezioni</option><option>Altro</option></select></label><label style="flex:1 1 180px">Descrizione<input type="text" id="spT" maxlength="80" placeholder="es. sacco di letame" style="width:100%"></label><label>Importo €<input type="text" inputmode="decimal" id="spE" placeholder="0,00"></label><button class="btn solid" type="submit">Aggiungi spesa</button></form>
+  <div class="scroll"><table class="res stack" id="spT2"></table></div>
+  <div class="tools" id="bkTools"><button class="btn" id="exp">Esporta backup</button><label class="upl">Importa backup<input type="file" id="imp" accept="application/json,.json"></label></div></div>
+</section>
+<div class="lb" id="lb" role="dialog" aria-label="Foto"><img id="lbImg" alt=""></div>
+<p class="sync wrap" id="sync">Dati salvati su questo dispositivo.</p>
+</main>
+<div class="toast" id="toast" role="status"><span id="toastT"></span><button id="undo">Annulla</button></div>
+
+<script>
+{
+/* ---------- dati colture (riferimento: pianura padana) ---------- */
+const FAM={Solanacee:'#e0442b',Cucurbitacee:'#e8932a',Asteracee:'#4caf50',Brassicacee:'#5b6fd6',Apiacee:'#d4762c',Fabacee:'#8a9a2c',Liliacee:'#9b59b6',Lamiacee:'#1fa39a',Amarantacee:'#2e7d4a',Brassicacee2:'#5b6fd6',Rosacee:'#d6457a',Patata:'#a0783c'};
+const C=[
+{id:'pomodoro',n:'Pomodoro',f:'Solanacee',sem:'2b-4a',dir:'',tra:'4b-5b',rac:'7a-10a',wk:7,ger:[6,10],t:'20-25 °C',prof:'0,5 cm',dist:'80 × 50 cm',mat:75,am:'basilico, carota, prezzemolo, aglio',ne:'patata, finocchio',note:'Trapianta quando il terreno supera i 12 °C. Tutori e sfemminellatura regolare.'},
+{id:'peperone',n:'Peperone',f:'Solanacee',sem:'2a-3b',dir:'',tra:'5a-5b',rac:'7b-10a',wk:9,ger:[10,15],t:'25-30 °C',prof:'0,5 cm',dist:'60 × 40 cm',mat:80,am:'basilico, carota, cipolla',ne:'finocchio, fagiolo',note:'Germina lento: serve semenzaio riscaldato. Teme i ristagni.'},
+{id:'melanzana',n:'Melanzana',f:'Solanacee',sem:'2a-3b',dir:'',tra:'5a-6a',rac:'7b-9b',wk:9,ger:[10,15],t:'25-30 °C',prof:'0,5 cm',dist:'80 × 50 cm',mat:80,am:'fagiolino, lattuga',ne:'patata, finocchio',note:'È la più freddolosa delle solanacee: aspetta notti sopra i 12 °C.'},
+{id:'peperoncino',n:'Peperoncino',f:'Solanacee',sem:'1b-3b',dir:'',tra:'5a-5b',rac:'8a-10b',wk:10,ger:[10,20],t:'25-30 °C',prof:'0,5 cm',dist:'50 × 40 cm',mat:90,am:'basilico, carota',ne:'finocchio',note:'Le varietà piccanti (habanero, chinense) vanno seminate già a gennaio.'},
+{id:'patata',n:'Patata',f:'Solanacee',sem:'',dir:'3a-4b',tra:'',rac:'6b-9a',wk:0,ger:[15,25],t:'terreno > 8 °C',prof:'10 cm (tubero)',dist:'70 × 30 cm',mat:100,am:'fagiolo, fava, cavolo',ne:'pomodoro, zucca, girasole',note:'Si pianta il tubero, anche diviso in pezzi con almeno 2 gemme. Rincalza quando le piante sono alte 20 cm.'},
+{id:'zucchina',n:'Zucchina',f:'Cucurbitacee',sem:'3b-5a',dir:'4b-6b',tra:'4b-6b',rac:'6a-9b',wk:4,ger:[5,8],t:'20-25 °C',prof:'2 cm',dist:'100 × 100 cm',mat:50,am:'fagiolo, mais, cipolla',ne:'patata',note:'Una seconda semina a giugno dà raccolti fino all\'autunno.'},
+{id:'cetriolo',n:'Cetriolo',f:'Cucurbitacee',sem:'4a-5a',dir:'5a-6b',tra:'5a-6a',rac:'6b-9a',wk:4,ger:[5,8],t:'20-25 °C',prof:'2 cm',dist:'100 × 50 cm',mat:55,am:'fagiolo, lattuga, aneto',ne:'patata, salvia',note:'Coltivalo in verticale su rete: frutti più puliti e meno malattie.'},
+{id:'zucca',n:'Zucca',f:'Cucurbitacee',sem:'4a-5a',dir:'5a-5b',tra:'5a-5b',rac:'9a-10b',wk:4,ger:[5,8],t:'20-25 °C',prof:'3 cm',dist:'200 × 150 cm',mat:110,am:'mais, fagiolo',ne:'patata',note:'Raccogli quando il picciolo è secco e la buccia non si incide con l\'unghia.'},
+{id:'melone',n:'Melone',f:'Cucurbitacee',sem:'4a-4b',dir:'5a-5b',tra:'5a-5b',rac:'7b-9a',wk:4,ger:[5,8],t:'25-30 °C',prof:'2 cm',dist:'150 × 80 cm',mat:80,am:'mais, lattuga',ne:'patata',note:'Cima la pianta dopo la 4ª-5ª foglia per stimolare i rami fruttiferi.'},
+{id:'anguria',n:'Anguria',f:'Cucurbitacee',sem:'4a-4b',dir:'5a-5b',tra:'5a-5b',rac:'7b-9a',wk:4,ger:[6,10],t:'25-30 °C',prof:'2 cm',dist:'200 × 100 cm',mat:85,am:'mais',ne:'patata',note:'È matura quando il viticcio vicino al frutto è secco e la macchia a terra è gialla.'},
+{id:'lattuga',n:'Lattuga',f:'Asteracee',sem:'1b-9a',dir:'3a-8b',tra:'3a-9b',rac:'4b-11b',wk:4,ger:[4,8],t:'15-20 °C (sopra 25 non germina)',prof:'0,3 cm',dist:'30 × 30 cm',mat:45,am:'carota, ravanello, cipolla',ne:'prezzemolo',note:'Semina poche piantine ogni 2-3 settimane per averne sempre di fresca.'},
+{id:'radicchio',n:'Radicchio',f:'Asteracee',sem:'6a-7b',dir:'6a-7b',tra:'7a-8b',rac:'10a-2b',wk:5,ger:[5,10],t:'15-20 °C',prof:'0,5 cm',dist:'30 × 25 cm',mat:100,am:'finocchio, lattuga',ne:'',note:'Il rosso di Treviso tardivo migliora dopo le prime brinate.'},
+{id:'indivia',n:'Indivia e scarola',f:'Asteracee',sem:'6a-7b',dir:'',tra:'7b-8b',rac:'9b-12a',wk:5,ger:[5,10],t:'15-20 °C',prof:'0,5 cm',dist:'35 × 30 cm',mat:80,am:'finocchio, cavolo',ne:'',note:'Legare i cespi 2-3 settimane prima della raccolta per imbianchire il cuore.'},
+{id:'cappuccio',n:'Cavolo cappuccio',f:'Brassicacee',sem:'2a-4a,6a-7a',dir:'',tra:'3b-5a,7a-8a',rac:'6a-8a,10a-2b',wk:6,ger:[5,10],t:'15-20 °C',prof:'1 cm',dist:'60 × 50 cm',mat:90,am:'sedano, lattuga, cipolla',ne:'fragola, pomodoro',note:'Due cicli: primaverile (raccolta estiva) e estivo (raccolta invernale).'},
+{id:'cavolfiore',n:'Cavolfiore',f:'Brassicacee',sem:'5a-6b',dir:'',tra:'6b-8a',rac:'10a-1b',wk:6,ger:[5,10],t:'15-20 °C',prof:'1 cm',dist:'70 × 60 cm',mat:100,am:'sedano, lattuga',ne:'fragola, pomodoro',note:'Piega le foglie sopra il fiore per tenerlo bianco.'},
+{id:'broccolo',n:'Broccolo',f:'Brassicacee',sem:'5b-7a',dir:'',tra:'6b-8a',rac:'9b-12b',wk:5,ger:[5,10],t:'15-20 °C',prof:'1 cm',dist:'70 × 50 cm',mat:80,am:'sedano, cipolla',ne:'fragola',note:'Dopo il getto centrale continua a dare getti laterali per settimane.'},
+{id:'cavolonero',n:'Cavolo nero',f:'Brassicacee',sem:'5b-7a',dir:'',tra:'7a-8b',rac:'10b-3a',wk:6,ger:[5,10],t:'15-20 °C',prof:'1 cm',dist:'60 × 50 cm',mat:90,am:'cipolla, sedano',ne:'fragola',note:'Raccogli le foglie dal basso: la pianta produce tutto l\'inverno.'},
+{id:'verza',n:'Verza',f:'Brassicacee',sem:'5a-6b',dir:'',tra:'6b-8a',rac:'10b-2b',wk:6,ger:[5,10],t:'15-20 °C',prof:'1 cm',dist:'60 × 50 cm',mat:110,am:'sedano, lattuga',ne:'fragola',note:'Resiste bene al gelo, che la rende più dolce.'},
+{id:'finocchio',n:'Finocchio',f:'Apiacee',sem:'6a-7b',dir:'7a-8a',tra:'7a-8b',rac:'9b-12a',wk:5,ger:[8,14],t:'18-22 °C',prof:'1 cm',dist:'50 × 25 cm',mat:80,am:'lattuga, radicchio, cicoria',ne:'pomodoro, fagiolo',note:'Seminato in primavera tende ad andare a seme: meglio in estate.'},
+{id:'sedano',n:'Sedano',f:'Apiacee',sem:'2b-4a',dir:'',tra:'5a-6b',rac:'8b-11b',wk:10,ger:[15,20],t:'18-22 °C',prof:'in superficie',dist:'40 × 30 cm',mat:100,am:'cavolo, pomodoro, porro',ne:'lattuga',note:'Seme minuscolo che germina alla luce: non coprirlo, tienilo sempre umido.'},
+{id:'carota',n:'Carota',f:'Apiacee',sem:'',dir:'3a-7b',tra:'',rac:'6a-11b',wk:0,ger:[10,20],t:'12-20 °C',prof:'1 cm',dist:'25 × 5 cm',mat:90,am:'cipolla, porro, lattuga',ne:'aneto',note:'Terreno sciolto e senza sassi. Dirada a 5 cm quando le piantine hanno 3 foglie.'},
+{id:'prezzemolo',n:'Prezzemolo',f:'Apiacee',sem:'2b-4a',dir:'3a-8a',tra:'4b-6a',rac:'5b-12b',wk:8,ger:[15,30],t:'15-20 °C',prof:'1 cm',dist:'25 × 15 cm',mat:70,am:'pomodoro, asparago',ne:'lattuga',note:'Metti i semi a bagno 24 ore per accelerare la germinazione.'},
+{id:'basilico',n:'Basilico',f:'Lamiacee',sem:'3a-5a',dir:'5a-6b',tra:'5a-6b',rac:'6a-9b',wk:6,ger:[5,10],t:'20-25 °C',prof:'0,3 cm',dist:'25 × 20 cm',mat:40,am:'pomodoro, peperone',ne:'ruta',note:'Togli i fiori appena compaiono per avere foglie più a lungo.'},
+{id:'fagiolino',n:'Fagiolino',f:'Fabacee',sem:'',dir:'4b-7b',tra:'',rac:'6b-10a',wk:0,ger:[7,10],t:'terreno > 12 °C',prof:'3 cm',dist:'50 × 10 cm',mat:60,am:'carota, cetriolo, patata',ne:'cipolla, aglio, finocchio',note:'Semine scalari ogni 3 settimane fino a luglio.'},
+{id:'fagiolo',n:'Fagiolo da sgranare',f:'Fabacee',sem:'',dir:'4b-6b',tra:'',rac:'7a-9b',wk:0,ger:[7,10],t:'terreno > 12 °C',prof:'3-4 cm',dist:'50 × 10 cm',mat:90,am:'mais, zucca, patata',ne:'cipolla, aglio',note:'Le varietà rampicanti vogliono tutori alti 2 m.'},
+{id:'pisello',n:'Pisello',f:'Fabacee',sem:'',dir:'2b-4a,10b-11b',tra:'',rac:'5a-6b',wk:0,ger:[7,14],t:'8-15 °C',prof:'3 cm',dist:'50 × 5 cm',mat:80,am:'carota, ravanello, lattuga',ne:'cipolla, aglio',note:'Soffre il caldo: va seminato presto o in autunno.'},
+{id:'fava',n:'Fava',f:'Fabacee',sem:'',dir:'10b-11b,2a-3a',tra:'',rac:'4b-6a',wk:0,ger:[8,14],t:'8-15 °C',prof:'4 cm',dist:'60 × 15 cm',mat:150,am:'patata, spinacio',ne:'cipolla, aglio',note:'Cima le piante alla fioritura per contenere gli afidi neri.'},
+{id:'cipolla',n:'Cipolla',f:'Liliacee',sem:'1b-3a,8b-9a',dir:'2b-3b',tra:'3b-4b,10a-10b',rac:'6a-8b',wk:8,ger:[10,15],t:'12-20 °C',prof:'1 cm',dist:'25 × 10 cm',mat:120,am:'carota, lattuga, pomodoro',ne:'fagiolo, pisello',note:'Si può partire anche dai bulbilli (cipolline) a febbraio-marzo.'},
+{id:'aglio',n:'Aglio',f:'Liliacee',sem:'',dir:'10b-12a,2a-3a',tra:'',rac:'6a-7a',wk:0,ger:[15,25],t:'freddo',prof:'3-4 cm (spicchio)',dist:'25 × 10 cm',mat:220,am:'pomodoro, fragola, carota',ne:'fagiolo, pisello',note:'Pianta lo spicchio con la punta in su. Raccogli quando 2/3 delle foglie sono secche.'},
+{id:'porro',n:'Porro',f:'Liliacee',sem:'2a-4a',dir:'',tra:'5b-7a',rac:'10a-3a',wk:10,ger:[10,15],t:'15-20 °C',prof:'1 cm',dist:'35 × 12 cm',mat:120,am:'carota, sedano',ne:'fagiolo, pisello',note:'Trapianta in solchi profondi e rincalza per avere il fusto bianco lungo.'},
+{id:'spinacio',n:'Spinacio',f:'Amarantacee',sem:'',dir:'2b-4a,8b-10a',tra:'',rac:'4a-6a,10a-3a',wk:0,ger:[7,14],t:'10-15 °C',prof:'2 cm',dist:'30 × 8 cm',mat:50,am:'fragola, fava',ne:'',note:'Con le giornate lunghe va a seme: d\'estate non seminarlo.'},
+{id:'bietola',n:'Bietola da costa',f:'Amarantacee',sem:'3a-4b',dir:'3b-7b',tra:'4b-6a',rac:'6a-11b',wk:5,ger:[8,14],t:'15-20 °C',prof:'2 cm',dist:'40 × 30 cm',mat:60,am:'cipolla, lattuga',ne:'',note:'Raccogli le foglie esterne: ricresce per mesi.'},
+{id:'rucola',n:'Rucola',f:'Brassicacee',sem:'',dir:'3a-9b',tra:'',rac:'4a-11a',wk:0,ger:[3,7],t:'12-20 °C',prof:'0,5 cm',dist:'a spaglio o file a 15 cm',mat:30,am:'lattuga, fagiolino',ne:'',note:'D\'estate ombreggia: col caldo diventa piccante e va a fiore.'},
+{id:'ravanello',n:'Ravanello',f:'Brassicacee',sem:'',dir:'2b-9b',tra:'',rac:'3b-10b',wk:0,ger:[3,6],t:'10-20 °C',prof:'1 cm',dist:'15 × 4 cm',mat:28,am:'carota, lattuga, pisello',ne:'',note:'Il più rapido dell\'orto: ottimo da seminare tra le file di carote.'},
+{id:'fragola',n:'Fragola',f:'Rosacee',sem:'',dir:'',tra:'8b-9b,3a-4a',rac:'5a-6b',wk:0,ger:[0,0],t:'-',prof:'colletto a livello del terreno',dist:'40 × 30 cm',mat:240,am:'aglio, spinacio, borragine',ne:'cavoli',note:'Si pianta da stoloni o piantine. Pacciama con paglia per tenere i frutti puliti.'}
+];
+const byId=Object.fromEntries(C.map(c=>[c.id,c]));
+/* prezzo €/kg indicativo, metodo semi, anni di germinabilità, nota semi, conservazione raccolto */
+const EX={
+pomodoro:[2.5,'A',4,'Usa varietà non ibride (no F1) e i frutti maturi delle piante migliori.','Fuori frigo a 15-20 °C. Passata, pelati, pomodori secchi sott\'olio; interi congelati per i sughi.'],
+peperone:[3,'B',3,'Lascia il frutto diventare rosso pieno sulla pianta; gratta i semi dalla placenta.','Frigo 1-2 settimane. Arrostiti sott\'olio o congelati a falde.'],
+melanzana:[2.5,'B',4,'Lascia il frutto sulla pianta finché diventa giallo-marrone e duro, poi sfrega la polpa in acqua.','Fresca pochi giorni. Grigliata sott\'olio, oppure grigliata e congelata.'],
+peperoncino:[8,'B',3,'Lascia seccare i frutti e apri con i guanti.','Essiccato a filza all\'aria, in polvere o sott\'olio.'],
+patata:[1.3,'F',0,'Tieni da parte tuberi medi e sani; rinnova con tuberi certificati ogni 2-3 anni.','Al buio a 6-8 °C in cassette: la luce le fa diventare verdi.'],
+zucchina:[2.2,'B',5,'Lascia una zucchina sulla pianta 6-8 settimane finché è gialla e dura. Si incrocia con le zucche della stessa specie.','Frigo 1 settimana. Grigliate sott\'olio o a rondelle sbollentate e congelate.'],
+cetriolo:[2,'A',5,'Lascia il frutto diventare giallo-marrone, poi fermenta i semi 1-2 giorni come il pomodoro.','Frigo 1 settimana. Sott\'aceto.'],
+zucca:[1.5,'B',5,'Semi di una zucca ben matura: lavali dalle fibre e asciugali.','Intera in luogo asciutto a 10-15 °C fino a 6 mesi; a pezzi congelata.'],
+melone:[2,'B',5,'Semi di un melone maturo: lavali e scarta quelli che galleggiano.','Maturo in frigo 3-5 giorni; a cubetti congelato per frullati.'],
+anguria:[0.9,'B',5,'Semi di un frutto maturo: lavali e asciugali bene.','Intera al fresco 2 settimane; a fette in frigo coperta.'],
+lattuga:[3,'D',3,'Lascia salire a fiore la pianta più bella, non la prima che va a seme. Raccogli i pennacchi piumosi.','Frigo in sacchetto con carta 5-7 giorni. Non si congela.'],
+radicchio:[3.5,'D',4,'Fiorisce il secondo anno con fiori azzurri: taglia gli steli quando i semi sono scuri.','Frigo 2 settimane; in agrodolce.'],
+indivia:[2.5,'D',4,'Lascia fiorire qualche pianta e taglia gli steli quando i semi sono secchi.','Frigo 1 settimana; cotta e congelata.'],
+cappuccio:[1.5,'D',4,'Biennale: fiorisce la primavera successiva. Si incrocia con tutti i cavoli: tieni in fiore una sola varietà.','In cantina fresca 2-3 mesi; crauti fermentati.'],
+cavolfiore:[2.5,'D',4,'Come il cavolo cappuccio, ma è difficile nell\'orto di casa: conviene comprare il seme.','Frigo 1 settimana; cimette sbollentate e congelate; giardiniera.'],
+broccolo:[3,'D',4,'Lascia fiorire alcuni getti laterali (fiori gialli) e raccogli le silique secche.','Frigo 4-5 giorni; cimette sbollentate 2 minuti e congelate.'],
+cavolonero:[4,'D',4,'Biennale: fiorisce in primavera. Si incrocia con gli altri cavoli.','Foglie in frigo 1 settimana; sbollentate e congelate.'],
+verza:[1.8,'D',4,'Biennale: fiorisce in primavera. Si incrocia con gli altri cavoli.','Intera al fresco fino a 1 mese; sbollentata e congelata.'],
+finocchio:[2.2,'E',4,'Raccogli le ombrelle quando i semi sono grigio-marroni.','Frigo 1-2 settimane; a spicchi sbollentati e congelati.'],
+sedano:[2,'E',5,'Biennale: fiorisce il secondo anno.','Frigo avvolto in carta 2 settimane; tritato e congelato per i soffritti.'],
+carota:[1.5,'E',3,'Biennale: a fine autunno scegli 4-5 carote belle e ripiantale a marzo. Si incrocia con la carota selvatica.','Senza ciuffo in frigo 3-4 settimane; in cassetta con sabbia umida in cantina tutto l\'inverno.'],
+prezzemolo:[10,'E',2,'Biennale: fiorisce il secondo anno.','Mazzetto in un bicchiere d\'acqua in frigo; tritato e congelato in cubetti con olio.'],
+basilico:[15,'D',5,'Taglia le spighe fiorite quando sono marroni e sfregale su un setaccio.','Pesto congelato in vasetti piccoli; foglie sott\'olio. Non in frigo: annerisce.'],
+fagiolino:[4,'C',3,'Lascia alcuni baccelli sulla pianta finché sono secchi.','Frigo 4-5 giorni; sbollentati 3 minuti e congelati.'],
+fagiolo:[5,'C',3,'Lascia seccare i baccelli sulla pianta.','Secchi in barattolo; freschi sgranati congelati crudi.'],
+pisello:[5,'C',3,'Lascia seccare i baccelli sulla pianta.','Sgranati e congelati subito, sbollentati 2 minuti.'],
+fava:[4,'C',4,'Lascia annerire e seccare i baccelli sulla pianta.','Fresche in frigo pochi giorni; secche in barattolo; sgranate e congelate.'],
+cipolla:[1.5,'F',1,'Biennale: ripianta in primavera i bulbi più belli e raccogli le teste fiorite quando si vedono i semi neri. Il seme dura solo 1-2 anni.','Asciuga all\'aria 2 settimane, poi in trecce o reti in luogo asciutto e ventilato.'],
+aglio:[7,'F',0,'Non si fa da seme: tieni le teste più grosse e ripianta gli spicchi esterni in autunno.','Asciugato all\'ombra, in trecce in luogo asciutto: dura 8-10 mesi.'],
+porro:[3,'D',2,'Biennale: fiorisce con una palla bianca; taglia le teste quando si vedono i semi neri.','Resta nell\'orto e si raccoglie quando serve; tagliato e congelato crudo.'],
+spinacio:[4,'D',3,'Lascia salire a seme alcune piante (servono maschi e femmine) e raccogli quando ingialliscono.','Frigo 2-3 giorni; sbollentato e congelato a palline.'],
+bietola:[3,'D',4,'Biennale: fiorisce il secondo anno; taglia quando i semi sono marroni.','Frigo 4-5 giorni; sbollentata e congelata.'],
+rucola:[10,'D',4,'Raccogli le silique secche prima che si aprano da sole.','Frigo 2-3 giorni in sacchetto con carta umida.'],
+ravanello:[4,'D',4,'Lascia salire alcune piante: le silique secche si sgusciano a mano.','Senza foglie in frigo 1-2 settimane.'],
+fragola:[7,'F',0,'Non da seme: a luglio fissa al terreno gli stoloni delle piante migliori e staccali quando hanno radicato.','Non lavate in frigo 2-3 giorni; marmellata; intere congelate su un vassoio.']};
+for(const c of C){const e=EX[c.id];Object.assign(c,{pr:e[0],sm:e[1],vita:e[2],sn:e[3],cons:e[4]})}
+/* disegni dei passaggi (viewBox 0 0 120 84) */
+const IC={
+cut:'<circle cx="60" cy="46" r="30" fill="#e0442b"/><path d="M60 16v60" stroke="#fff" stroke-width="3"/><g fill="#f6e6a8"><ellipse cx="48" cy="38" rx="3" ry="5"/><ellipse cx="46" cy="54" rx="3" ry="5"/><ellipse cx="72" cy="40" rx="3" ry="5"/><ellipse cx="74" cy="56" rx="3" ry="5"/></g><path d="M56 14c-4-6 0-10 4-10s6 4 2 10" fill="#2e7d4a"/>',
+ripe:'<path d="M20 80V10" stroke="#2e7d4a" stroke-width="4"/><path d="M20 30c14-8 24-4 30 4M20 50c-10-6-16-2-16 6" stroke="#2e7d4a" stroke-width="4" fill="none"/><ellipse cx="66" cy="54" rx="26" ry="20" fill="#c0392b"/><path d="M50 36c6-6 12-6 16 0" stroke="#2e7d4a" stroke-width="4" fill="none"/><path d="M92 20l6-6M98 30h8M86 12V4" stroke="#d99a1e" stroke-width="3"/>',
+jar:'<rect x="36" y="14" width="48" height="64" rx="8" fill="#cfe6ee" stroke="#6b8f9c" stroke-width="3"/><rect x="34" y="8" width="52" height="10" rx="3" fill="#7a5232"/><rect x="39" y="40" width="42" height="35" rx="5" fill="#e98a6a"/><rect x="39" y="38" width="42" height="5" fill="#f4f4ee"/><g fill="#f6e6a8"><ellipse cx="50" cy="66" rx="2.5" ry="4"/><ellipse cx="62" cy="70" rx="2.5" ry="4"/><ellipse cx="72" cy="64" rx="2.5" ry="4"/></g><g fill="none" stroke="#6b8f9c" stroke-width="2"><circle cx="52" cy="30" r="3"/><circle cx="64" cy="26" r="2"/><circle cx="70" cy="32" r="2.5"/></g>',
+rinse:'<path d="M30 40h60l-10 30H40z" fill="#9fb0a2" stroke="#5c6a5e" stroke-width="3"/><path d="M90 46h18" stroke="#5c6a5e" stroke-width="5" stroke-linecap="round"/><g fill="#5bb5d6"><path d="M50 6c4 6 4 10 0 10s-4-4 0-10z"/><path d="M64 14c4 6 4 10 0 10s-4-4 0-10z"/><path d="M76 4c4 6 4 10 0 10s-4-4 0-10z"/><path d="M58 74c3 4 3 7 0 7s-3-3 0-7z"/></g><g fill="#f6e6a8"><ellipse cx="50" cy="44" rx="3" ry="2"/><ellipse cx="60" cy="46" rx="3" ry="2"/><ellipse cx="70" cy="44" rx="3" ry="2"/></g>',
+dry:'<ellipse cx="60" cy="56" rx="50" ry="18" fill="#e9ecef" stroke="#9aa5ad" stroke-width="3"/><ellipse cx="60" cy="54" rx="34" ry="10" fill="#f8f9fa"/><g fill="#d9b870"><ellipse cx="46" cy="52" rx="3" ry="2"/><ellipse cx="56" cy="56" rx="3" ry="2"/><ellipse cx="66" cy="51" rx="3" ry="2"/><ellipse cx="74" cy="56" rx="3" ry="2"/><ellipse cx="52" cy="48" rx="3" ry="2"/><ellipse cx="62" cy="58" rx="3" ry="2"/></g><circle cx="96" cy="16" r="9" fill="#f0c050"/>',
+pod:'<path d="M14 54c10-24 70-34 94-20-10 14-70 34-94 20z" fill="#c9b27a" stroke="#8a7440" stroke-width="3"/><g fill="#f1ead8" stroke="#8a7440" stroke-width="2"><ellipse cx="38" cy="48" rx="8" ry="6"/><ellipse cx="58" cy="44" rx="8" ry="6"/><ellipse cx="78" cy="40" rx="8" ry="6"/></g><path d="M108 34c4-4 6-10 4-14" stroke="#8a7440" stroke-width="3" fill="none"/>',
+freeze:'<rect x="30" y="8" width="60" height="72" rx="6" fill="#dfeff6" stroke="#6b8f9c" stroke-width="3"/><path d="M30 34h60" stroke="#6b8f9c" stroke-width="3"/><g stroke="#3d8fc1" stroke-width="3" stroke-linecap="round"><path d="M60 44v26M49 50l22 14M71 50L49 64"/></g><rect x="80" y="16" width="4" height="12" rx="2" fill="#6b8f9c"/>',
+bloom:'<path d="M60 82V20" stroke="#2e7d4a" stroke-width="4"/><path d="M60 60c-14-4-22 2-24 10M60 46c14-4 22 0 26 8" stroke="#2e7d4a" stroke-width="4" fill="none"/><g fill="#f0c050"><circle cx="60" cy="14" r="6"/><circle cx="46" cy="24" r="5"/><circle cx="74" cy="24" r="5"/><circle cx="40" cy="38" r="4"/><circle cx="80" cy="38" r="4"/></g><path d="M20 82h80" stroke="#7a5232" stroke-width="5"/>',
+bag:'<path d="M30 26h60l-6 54H36z" fill="#c79a6f" stroke="#7a5232" stroke-width="3"/><path d="M30 26l6-8h48l6 8" fill="#b4875c" stroke="#7a5232" stroke-width="3"/><g stroke="#8a7440" stroke-width="3"><path d="M52 18V2M60 18V0M68 18V4"/></g><g fill="#8a7440"><circle cx="52" cy="4" r="3"/><circle cx="68" cy="6" r="3"/></g>',
+sift:'<ellipse cx="60" cy="58" rx="44" ry="14" fill="#c79a6f" stroke="#7a5232" stroke-width="3"/><ellipse cx="60" cy="54" rx="34" ry="8" fill="#e2c49b"/><g fill="#5d3e25"><circle cx="50" cy="54" r="2"/><circle cx="60" cy="56" r="2"/><circle cx="68" cy="53" r="2"/></g><g stroke="#9fb0a2" stroke-width="3" stroke-linecap="round" fill="none"><path d="M10 20c14 2 22 8 26 18"/><path d="M4 34c12 0 18 4 22 10"/></g><g fill="#d9c79a"><path d="M86 18l8 2-6 4z"/><path d="M98 30l8 1-5 5z"/><path d="M92 8l7 3-6 3z"/></g>',
+umbel:'<path d="M60 82V40" stroke="#2e7d4a" stroke-width="4"/><g stroke="#2e7d4a" stroke-width="2.5"><path d="M60 40L34 20M60 40L46 14M60 40V10M60 40L74 14M60 40L86 20"/></g><g fill="#a08048"><circle cx="34" cy="18" r="5"/><circle cx="46" cy="12" r="5"/><circle cx="60" cy="8" r="5"/><circle cx="74" cy="12" r="5"/><circle cx="86" cy="18" r="5"/></g>',
+bulb:'<path d="M60 18c-22 14-34 30-30 44 4 12 56 12 60 0 4-14-8-30-30-44z" fill="#f4efe4" stroke="#b9a98a" stroke-width="3"/><path d="M60 22c-8 14-10 28-6 44M60 22c8 14 10 28 6 44" stroke="#b9a98a" stroke-width="2" fill="none"/><path d="M60 18V4" stroke="#7aa35a" stroke-width="4"/><path d="M44 76l-4 6M60 77v6M76 76l4 6" stroke="#b9a98a" stroke-width="2"/>',
+store:'<rect x="40" y="16" width="40" height="62" rx="6" fill="#e8f0e6" stroke="#5c6a5e" stroke-width="3"/><rect x="38" y="8" width="44" height="10" rx="3" fill="#7a5232"/><rect x="46" y="30" width="16" height="24" fill="#f1e2b8" stroke="#a08048" stroke-width="1.5" transform="rotate(-8 54 42)"/><rect x="58" y="34" width="16" height="24" fill="#f6efd8" stroke="#a08048" stroke-width="1.5" transform="rotate(6 66 46)"/><rect x="46" y="62" width="28" height="10" rx="2" fill="#fff" stroke="#5c6a5e" stroke-width="1.5"/><path d="M50 67h20" stroke="#5c6a5e" stroke-width="2"/>'};
+const METH={
+A:['Fermentazione (frutti con gelatina)',[['cut','Taglia un frutto ben maturo e spremi semi e gelatina in un barattolo.'],['jar','Aggiungi un dito d\'acqua e lascia fermentare 2-3 giorni: si forma una patina bianca, è normale.'],['rinse','Sciacqua nel colino. I semi buoni vanno a fondo, scarta quelli che galleggiano.'],['dry','Asciuga 7-10 giorni su un piatto o carta da forno (non su carta assorbente: si attaccano).']]],
+B:['Semi dai frutti maturi',[['ripe','Lascia il frutto più bello sulla pianta oltre la maturazione da tavola.'],['cut','Aprilo ed estrai i semi.'],['rinse','Lava via la polpa: i semi vuoti galleggiano, quelli buoni vanno a fondo.'],['dry','Asciuga all\'ombra 1-2 settimane, girandoli ogni tanto.']]],
+C:['Baccelli secchi',[['pod','Lascia seccare i baccelli sulla pianta finché frusciano.'],['dry','Sgrana a mano e scarta i semi bucati o macchiati.'],['freeze','48 ore in freezer: uccide le uova del tonchio.'],['store','Conserva in barattolo o bustina, con nome e anno.']]],
+D:['Spighe e silique',[['bloom','Lascia salire a fiore le piante migliori.'],['bag','Taglia gli steli quando sono secchi e mettili a testa in giù in un sacchetto di carta.'],['sift','Batti e scuoti, poi vaglia soffiando via la pula.'],['store','Conserva in bustina con nome e anno.']]],
+E:['Ombrelle',[['umbel','Lascia fiorire: le biennali fioriscono il secondo anno.'],['bag','Taglia le ombrelle quando i semi sono marroni e finisci di seccarle in un sacchetto.'],['sift','Sfrega tra le mani e vaglia.'],['store','Conserva in bustina con nome e anno.']]],
+F:['Bulbi, tuberi e stoloni',[['bulb','Scegli i bulbi o i tuberi più sani e grandi.'],['dry','Falli asciugare all\'ombra in un posto ventilato.'],['store','Conservali al fresco, al buio e all\'asciutto fino alla piantagione.']]]};
+const svgI=k=>`<svg viewBox="0 0 120 84" aria-hidden="true">${IC[k]}</svg>`;
+const eur=v=>v.toLocaleString('it-IT',{style:'currency',currency:'EUR'});
+const kgf=v=>(Math.round(v*100)/100).toLocaleString('it-IT')+' kg';
+const price=id=>st.prezzi&&st.prezzi[id]!=null?st.prezzi[id]:byId[id].pr;
+function readyDate(c,D){const T=add(D,c.wk*7),s=trStatus(c,T);return s!=='ok'&&s[0]==='presto'&&s[1]<120?add(T,s[1]):T}
+const acq=id=>st.acq&&st.acq[id]!=null?st.acq[id]:0;
+const busP=id=>st.bus&&st.bus[id]&&st.bus[id].p||0,busQ=id=>st.bus&&st.bus[id]&&st.bus[id].q||0,busT=id=>busP(id)*busQ(id);
+const kgOf=s=>(s.rac||[]).reduce((a,r)=>a+(+r.kg||0),0);
+const JOBS=[
+['Pianifica le rotazioni e ordina i semi','Prepara il semenzaio riscaldato per peperoncini','Proteggi gli ortaggi invernali con tessuto non tessuto nelle notti di gelo','Potature invernali di alberi da frutto e viti'],
+['Avvia al caldo pomodori, peperoni e melanzane','Vanga quando il terreno non è bagnato né gelato','Concimazione di fondo con letame maturo o compost','A fine mese semina piselli e fave in piena terra'],
+['Affina le aiuole e prepara i solchi','Semina diretta di carote, ravanelli, spinaci','Trapianta lattughe e cavoli, sotto tunnel nelle notti fredde','Pianta le patate'],
+['Rinvasa le piantine del semenzaio in vasetti più grandi','Acclimata le piantine all\'esterno 7-10 giorni prima del trapianto','Occhio alle gelate tardive: tieni pronto il tessuto non tessuto','Prepara pacciamatura e impianto a goccia'],
+['Dalla metà del mese trapianta solanacee e cucurbitacee','Metti i tutori ai pomodori','Irrigazioni regolari al mattino presto','Controlla afidi e dorifora'],
+['Sfemminella i pomodori ogni settimana','Irriga la sera o all\'alba, mai sulle foglie','Semina in semenzaio cavoli e finocchi per l\'autunno','Sarchia e rinnova la pacciamatura'],
+['Raccolte quasi quotidiane','Ombreggia il semenzaio estivo','Trapianta radicchi, finocchi e cavoli','Controlla l\'impianto a goccia'],
+['Semine per l\'orto autunnale: spinaci, rucola, lattughe','Cima i pomodori per far maturare gli ultimi palchi','Raccogli e conserva i semi','Attenzione a peronospora dopo i temporali'],
+['Libera le aiuole delle colture estive esaurite','Semina un sovescio (favino, trifoglio) sulle aiuole libere','Trapianta le ultime lattughe e indivie','Semina spinaci e cipolle'],
+['Raccogli zucche e ultimi peperoni','Pianta aglio e semina fave','Vangatura e letame sulle aiuole vuote','Trapianta le cipolle da semenzaio'],
+['Proteggi con tunnel e tessuto non tessuto','Pacciama le aiuole vuote con foglie o paglia','Pulisci e disinfetta attrezzi e vasetti','Raccogli cavoli, radicchi e finocchi'],
+['Pianifica le rotazioni del prossimo anno','Controlla i semi avanzati e ordina quelli nuovi','Prepara il terriccio per il semenzaio','Raccogli cavoli e radicchi dopo le brinate']];
+const OFF={nord:0,monte:-14,centro:14,sud:28};
+const ZN={nord:'Nord Italia, pianura',monte:'collina e montagna',centro:'Centro Italia',sud:'Sud e isole'};
+
+/* ---------- date ---------- */
+const MD=[31,28,31,30,31,30,31,31,30,31,30,31],CUM=MD.reduce((a,x,i)=>(a.push(a[i]+x),a),[0]);
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const diff=(a,b)=>Math.round((pd(ymd(a))-pd(ymd(b)))/864e5);
+const fmt=d=>d.toLocaleDateString('it-IT',{day:'numeric',month:'short'});
+const fmtL=d=>d.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'});
+const doy=d=>CUM[d.getMonth()]+Math.min(d.getDate(),MD[d.getMonth()])-1;
+const hs=(m,h)=>CUM[m-1]+(h==='a'?0:15),he=(m,h)=>CUM[m-1]+(h==='a'?14:MD[m-1]-1);
+const R={};
+const rng=(c,k)=>R[c.id+k]||(R[c.id+k]=(c[k]||'').split(',').filter(Boolean).map(p=>{const[x,y]=p.split('-');return[hs(+x.slice(0,-1),x.slice(-1)),he(+y.slice(0,-1),y.slice(-1))]}));
+const inR=(v,[s,e])=>s<=e?v>=s&&v<=e:v>=s||v<=e;
+const eff=d=>(doy(d)+OFF[st.zona]+365)%365;
+function check(c,k,d){const v=eff(d);for(const r of rng(c,k))if(inR(v,r))return{since:(v-r[0]+365)%365,left:(r[1]-v+365)%365};return null}
+function nextStart(c,k,from){let best=null;for(const r of rng(c,k)){let n=(r[0]-eff(from)+365)%365;if(best===null||n<best)best=n}return best===null?null:add(from,best)}
+function trStatus(c,T){if(check(c,'tra',T))return'ok';const v=eff(T);let pre=999,post=999;for(const[s,e]of rng(c,'tra')){pre=Math.min(pre,(s-v+365)%365);post=Math.min(post,(v-e+365)%365)}return pre<post?['presto',pre]:['tardi',post]}
+const halfName=(m,h)=>(h==='a'?'inizio ':'fine ')+['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'][m-1];
+const rangeTxt=s=>(s||'').split(',').filter(Boolean).map(p=>{const[x,y]=p.split('-');return halfName(+x.slice(0,-1),x.slice(-1))+' – '+halfName(+y.slice(0,-1),y.slice(-1))}).join('; ');
+
+/* ---------- stato ---------- */
+let st={zona:'nord',mie:[],S:[],solo:false,prezzi:{},spese:[]};
+try{const s=JSON.parse(localStorage.getItem('orto.v1')||'null');if(s)st=Object.assign(st,s)}catch(e){}
+let db=null,ref=null,timer=0;
+function save(){try{localStorage.setItem('orto.v1',JSON.stringify(st))}catch(e){}
+  if(ref){clearTimeout(timer);timer=setTimeout(()=>ref.set(JSON.parse(JSON.stringify(st))).then(()=>sync('Dati salvati nel tuo account: li ritrovi su tutti i dispositivi.')).catch(()=>sync('Salvataggio online non riuscito: dati tenuti su questo dispositivo.')),600)}}
+const sync=t=>{document.getElementById('sync').textContent=t};
+let cur=pd(ymd(new Date()));
+
+/* ---------- vista giorno ---------- */
+const dot=c=>`<span class="dot" style="background:${FAM[c.f]}"></span>`;
+const vis=c=>!st.solo||!st.mie.length||st.mie.includes(c.id);
+function timing(i){if(!i)return'';if(i.since<=10)return'<span class="tag g">appena iniziato</span>';if(i.left<=10)return`<span class="tag w">ultimi ${i.left+1} giorni</span>`;return''}
+function semItem(c,i){const T=add(cur,c.wk*7),s=trStatus(c,T);
+  const tr=s==='ok'?`<span class="tag g">trapianto ~${fmt(T)}, periodo giusto</span>`:s[0]==='presto'?`<span class="tag y">pronte ~${fmt(T)}, ${s[1]} gg prima del trapianto</span>`:`<span class="tag w">pronte ~${fmt(T)}, tardi per il trapianto</span>`;
+  return`<div class="it">${dot(c)}<div class="nm">${c.n}<small>${c.wk} settimane in semenzaio · germina in ${c.ger[0]}-${c.ger[1]} gg a ${c.t}</small></div>${timing(i)}${tr}<button class="btn" data-sow="${c.id}" data-k="sem">Ho seminato</button></div>`}
+function dirItem(c,i){const H=add(cur,c.mat);return`<div class="it">${dot(c)}<div class="nm">${c.n}<small>profondità ${c.prof} · distanze ${c.dist} · prima raccolta ~${fmt(H)}</small></div>${timing(i)}<button class="btn" data-sow="${c.id}" data-k="dir">Ho seminato</button></div>`}
+function plainItem(c,i,txt){return`<div class="it">${dot(c)}<div class="nm">${c.n}<small>${txt}</small></div>${timing(i)}</div>`}
+function reminders(){const out=[];
+  for(const s of st.S){const c=byId[s.c];if(!c)continue;const D=pd(s.d);
+    if(s.piano){const g=diff(D,cur);if(g===0)out.push([0,c,`Oggi: semina in ${s.k==='sem'?'semenzaio':'piena terra'}`,s]);else if(g<0)out.push([1,c,`Semina in programma dal ${fmt(D)}: in ritardo di ${-g} gg`,s]);else if(g<=7)out.push([3,c,`Tra ${g} gg: semina in ${s.k==='sem'?'semenzaio':'piena terra'} (${fmt(D)})`,s]);continue}
+    const G1=add(D,c.ger[0]),G2=add(D,c.ger[1]);
+    if(c.ger[1]&&diff(cur,G1)>=0&&diff(cur,G2)<=0)out.push([2,c,`Dovrebbero spuntare (seminate il ${fmt(D)})`,null]);
+    let base=D;if(s.k==='sem'){base=s.tr?pd(s.tr):readyDate(c,D)}
+    const H=add(base,c.mat),h=diff(H,cur);if(h<=0&&h>=-7)out.push([2,c,`Prima raccolta prevista (dal ${fmt(H)})`,null]);else if(h>0&&h<=7)out.push([3,c,`Tra ${h} gg: inizia la raccolta`,null])}
+  return out.sort((a,b)=>a[0]-b[0])}
+function moon(d){const a=(((new Date(d.getFullYear(),d.getMonth(),d.getDate(),12)-Date.UTC(2000,0,6,18,14))/864e5)%29.530588853+29.530588853)%29.530588853;
+  const nm=a<1.85?'Luna nuova':a<5.54?'Luna crescente':a<9.23?'Primo quarto':a<12.92?'Gibbosa crescente':a<16.61?'Luna piena':a<20.3?'Gibbosa calante':a<23.99?'Ultimo quarto':a<27.68?'Luna calante':'Luna nuova';
+  const f=a/29.530588853,cres=f<.5,k=Math.cos(f*2*Math.PI),rx=Math.abs(k)*22;
+  const lit=cres?`M28 6 A22 22 0 0 1 28 50 A${rx} 22 0 0 ${k>0?1:0} 28 6Z`:`M28 6 A22 22 0 0 0 28 50 A${rx} 22 0 0 ${k>0?0:1} 28 6Z`;
+  return{nm,cres:a<14.77,svg:`<svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="22" fill="#2a3340"/><path d="${lit}" fill="#f3e6b0"/></svg>`}}
+function sec(col,lbl,title,hint,body){return`<div class="sec"><h2><span class="badge" style="background:${col}">${lbl}</span>${title}</h2>${hint?`<p class="hint">${hint}</p>`:''}${body}</div>`}
+function renderOggi(){
+  const L=k=>C.filter(c=>c[k]&&vis(c)).map(c=>[c,check(c,k,cur)]).filter(x=>x[1]).sort((a,b)=>a[1].left-b[1].left);
+  const rem=reminders().filter(r=>vis(r[1])),sem=L('sem'),dir=L('dir'),tra=L('tra'),rac=L('rac');
+  let h='';
+  h+=sec('var(--tom)','!','Dalle tue semine','',rem.length?rem.map(([p,c,t,s])=>`<div class="it">${dot(c)}<div class="nm">${c.n}<small>${t}</small></div>${s?`<button class="btn solid" data-done="${s.id}">Fatto</button>`:''}</div>`).join(''):'<p class="empty">Nessun promemoria per questa data. Premi «Ho seminato» qui sotto o usa Pianifica per averne.</p>');
+  h+=sec('var(--sun)','S','Semina in semenzaio','Al riparo (serra, davanzale, semenzaio riscaldato). Il tag dice se le piantine saranno pronte nel periodo di trapianto.',sem.length?sem.map(([c,i])=>semItem(c,i)).join(''):'<p class="empty">Niente da seminare in semenzaio in questo periodo.</p>');
+  h+=sec('var(--soil)','T','Semina in piena terra','',dir.length?dir.map(([c,i])=>dirItem(c,i)).join(''):'<p class="empty">Niente da seminare direttamente nell\'orto in questo periodo.</p>');
+  const mine=st.S.filter(s=>s.k==='sem'&&!s.piano&&!s.tr&&byId[s.c]&&byId[s.c].tra&&vis(byId[s.c])).map(s=>{const c=byId[s.c],D=pd(s.d),R=readyDate(c,D),g=diff(R,cur),late=diff(cur,R)>21;
+    return[g,`<div class="it">${dot(c)}<div class="nm">${c.n}<small>le tue piantine seminate il ${fmt(D)}${+s.n?' · '+s.n+' piantine':''}</small></div>${g>0?`<span class="tag y">trapiantabili tra ${g} giorn${g>1?'i':'o'}, dal ${fmt(R)}</span>`:late?`<span class="tag w">pronte dal ${fmt(R)}: trapiantale appena puoi</span>`:'<span class="tag g">pronte: puoi trapiantarle</span>'}<button class="btn solid" data-trd="${s.id}">Trapiantate</button></div>`]}).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('');
+  h+=sec('var(--leaf2)','P','Trapianta nell\'orto',mine?'In cima le piantine del tuo semenzaio, con i giorni che mancano al trapianto.':'',mine+(tra.length?tra.map(([c,i])=>plainItem(c,i,'distanze '+c.dist+(c.am?' · bene vicino a '+c.am:''))).join(''):(mine?'':'<p class="empty">Nessun trapianto in questo periodo.</p>')));
+  h+=sec('#b5361f','R','Raccogli','',rac.length?rac.map(([c,i])=>plainItem(c,i,c.note)).join(''):'<p class="empty">Nessuna raccolta in questo periodo.</p>');
+  const m=moon(cur);
+  h+=`<div class="two">${sec('var(--leaf)','M','Lavori di '+cur.toLocaleDateString('it-IT',{month:'long'}),'',`<ul class="jobs">${JOBS[cur.getMonth()].map(j=>`<li>${j}</li>`).join('')}</ul>`)}${sec('#2a3340','L','Luna','',`<div class="moon">${m.svg}<div><b>${m.nm}</b><br><span style="color:var(--mute);font-size:14px">${m.cres?'Per tradizione: semina ciò che cresce fuori terra (foglie, frutti).':'Per tradizione: semina radici e bulbi, trapianta, raccogli da conservare.'}</span></div></div>`)}</div>`;
+  document.getElementById('oggiBody').innerHTML=h;
+  document.getElementById('filtWrap').style.display=st.mie.length?'flex':'none';
+}
+
+/* ---------- calendario ---------- */
+function renderCal(){const v=doy(cur);let h='<thead><tr><th class="n">Coltura</th>';
+  const halves=[];for(let m=1;m<=12;m++)for(const x of['a','b'])halves.push([m,x]);
+  const curH=halves.findIndex(([m,x])=>v>=hs(m,x)&&v<=he(m,x));
+  for(let m=0;m<12;m++)h+=`<th colspan="2" class="${curH>>1===m?'now':''}">${['Gen','Feb','Mar','Apr','Mag','Giu','Lug','Ago','Set','Ott','Nov','Dic'][m]}</th>`;
+  h+='</tr></thead><tbody>';
+  for(const c of C.filter(vis)){h+=`<tr><td class="n">${c.n}</td>`;
+    halves.forEach(([m,x],i)=>{const val=(hs(m,x)+7+OFF[st.zona]+365)%365;const b=[['sem','var(--sun)'],['dir','var(--soil)'],['tra','var(--leaf2)'],['rac','var(--tom)']].filter(([k])=>rng(c,k).some(r=>inR(val,r)));
+      h+=`<td class="c ${i===curH?'now':''} ${x==='a'?'m0':''}"><div class="bars">${b.map(([,col])=>`<i style="background:${col}"></i>`).join('')}</div></td>`});
+    h+='</tr>'}
+  document.getElementById('calT').innerHTML=h+'</tbody>'}
+
+/* ---------- colture ---------- */
+function renderColt(){const q=document.getElementById('q').value.trim().toLowerCase();
+  document.getElementById('coltList').innerHTML=C.filter(c=>!q||(c.n+' '+c.f).toLowerCase().includes(q)).map(c=>{
+    const ts=c.sem&&c.tra?nextStart(c,'tra',cur):null,sow=ts?add(ts,-c.wk*7):null;
+    return`<details class="crop" data-cid="${c.id}" ${COPEN.has(c.id)?'open':''}><summary>${dot(c)}<span class="nm">${c.n} <small>· ${c.f}</small></span><label class="mine" onclick="event.stopPropagation()"><input type="checkbox" data-mine="${c.id}" ${st.mie.includes(c.id)?'checked':''}> Nel mio orto</label></summary><div class="det">
+    ${c.sem?`<p><b>Semenzaio:</b> ${rangeTxt(c.sem)}</p>`:''}${c.dir?`<p><b>Piena terra:</b> ${rangeTxt(c.dir)}</p>`:''}${c.tra?`<p><b>Trapianto:</b> ${rangeTxt(c.tra)}</p>`:''}<p><b>Raccolta:</b> ${rangeTxt(c.rac)}</p>
+    ${c.ger[1]?`<p><b>Germinazione:</b> ${c.ger[0]}-${c.ger[1]} giorni a ${c.t}</p>`:''}<p><b>Profondità:</b> ${c.prof}</p><p><b>Distanze:</b> ${c.dist}</p>${c.wk?`<p><b>In semenzaio:</b> ${c.wk} settimane</p>`:''}<p><b>Alla prima raccolta:</b> ~${c.mat} giorni${c.tra?' dal trapianto':' dalla semina'}</p>
+    ${c.am?`<p><b>Buoni vicini:</b> ${c.am}</p>`:''}${c.ne?`<p><b>Da tenere lontano:</b> ${c.ne}</p>`:''}<p class="full">${c.note}</p>
+    ${sow?`<p class="full"><span class="tag g" style="white-space:normal;display:inline-block">Per trapiantare dal ${fmt(ts)} semina in semenzaio verso il ${fmt(sow)}</span></p>`:''}
+    <div class="box"><h3>Prezzi</h3><div class="row"><label>Acquisto € a piantina<input type="text" inputmode="decimal" data-acq="${c.id}" value="${String(acq(c.id)).replace('.',',')}"></label><label>Vendita € al kg<input type="text" inputmode="decimal" data-pr="${c.id}" value="${String(price(c.id)).replace('.',',')}"></label></div><div class="row" style="margin-top:10px"><label>Bustine di semi comprate<input type="text" inputmode="numeric" data-busq="${c.id}" value="${busQ(c.id)||''}" placeholder="0"></label><label>€ a bustina<input type="text" inputmode="decimal" data-busp="${c.id}" value="${busP(c.id)?String(busP(c.id)).replace('.',','):''}" placeholder="0,00"></label></div>${busT(c.id)?`<p style="margin:8px 0 0">Spesa semi: <span class="val">${eur(busT(c.id))}</span></p>`:''}<p style="margin:8px 0 0;font-size:14px;color:var(--mute)">Usati in «Raccolto e guadagno» per calcolare spesa e guadagno. Acquisto a piantina = solo per le piantine già pronte comprate in vivaio. Se semini tu, lascialo a 0 e segna le bustine di semi: il loro costo si conta una volta sola, non per piantina.</p></div>
+    <div class="box"><h3>Come fare i semi: ${METH[c.sm][0].toLowerCase()}</h3><p style="margin:0 0 6px">${c.sn}</p>
+    <div class="steps">${METH[c.sm][1].map(([k,t],i)=>`<figure>${svgI(k)}<b>${i+1}</b>${t}</figure>`).join('')}</div>
+    <p style="margin:6px 0 0;font-size:14px">${c.vita?`I semi restano buoni circa <b>${c.vita} ann${c.vita>1?'i':'o'}</b> se tenuti in bustine di carta, in un barattolo con un sacchetto di riso o gel di silice, al buio e al fresco.`:'Si riproduce senza seme.'} I semi delle varietà ibride F1 non danno piante uguali alla madre.</p></div>
+    <div class="box"><h3>Come conservare il raccolto</h3><p style="margin:0">${c.cons}</p></div></div></details>`}).join('')||'<p class="empty">Nessuna coltura trovata.</p>'}
+
+/* ---------- pianifica ---------- */
+const pC=document.getElementById('pC'),pT=document.getElementById('pT');
+pC.innerHTML=C.filter(c=>c.sem&&c.tra).map(c=>`<option value="${c.id}">${c.n}</option>`).join('');
+function defT(){const c=byId[pC.value],t=nextStart(c,'tra',add(cur,c.wk*7));pT.value=ymd(t||cur)}
+function renderPlan(){const c=byId[pC.value];if(!pT.value)defT();const T=pd(pT.value),S=add(T,-c.wk*7),s=trStatus(c,T),g=diff(S,pd(ymd(new Date())));
+  const warn=s==='ok'?'<span class="tag g">Data di trapianto nel periodo giusto</span>':s[0]==='presto'?`<span class="tag y">Data di trapianto ${s[1]} gg prima del periodo consigliato (${rangeTxt(c.tra)})</span>`:'<span class="tag w">Data di trapianto oltre il periodo consigliato</span>';
+  document.getElementById('pRes').innerHTML=`<div>Semina ${c.n.toLowerCase()} in semenzaio il</div><div class="big">${fmtL(S)}</div><div style="margin-bottom:8px">${g<0?`<span class="tag w">data già passata da ${-g} gg: semina subito o scegli un trapianto più tardi</span>`:g===0?'<span class="tag g">è oggi</span>':`tra ${g} giorni`}</div>${warn}
+  <div class="tl"><div><b>${fmt(S)}</b>semina</div><div><b>${fmt(add(S,c.ger[0]))}–${fmt(add(S,c.ger[1]))}</b>germinazione</div><div><b>${fmt(T)}</b>trapianto · raccolta ~${fmt(add(T,c.mat))}</div></div>`;
+  const mie=C.filter(c=>c.sem&&c.tra&&st.mie.includes(c.id));
+  document.getElementById('pAll').innerHTML=mie.length?mie.map(c=>{const t=nextStart(c,'tra',add(cur,c.wk*7)),s=add(t,-c.wk*7);return`<div class="it">${dot(c)}<div class="nm">${c.n}<small>trapianto dal ${fmt(t)}</small></div><span class="tag y">semina il ${fmt(s)}</span><button class="btn" data-plan="${c.id}" data-d="${ymd(s)}">Promemoria</button></div>`}).join(''):'<p class="empty">Nessuna coltura scelta. Spunta «Nel mio orto» nella scheda Colture.</p>'}
+
+/* ---------- semine ---------- */
+const OPEN=new Set(),COPEN=new Set();
+function renderSem(){const L=[...st.S].sort((a,b)=>b.d.localeCompare(a.d));
+  document.getElementById('semList').innerHTML=L.length?L.map(s=>{const c=byId[s.c];if(!c)return'';const D=pd(s.d);let info;
+    if(s.piano)info=`<span class="tag y">da seminare il ${fmt(D)}</span>`;
+    else{const T=s.k==='sem'?(s.tr?pd(s.tr):readyDate(c,D)):null,H=add(T||D,c.mat);info=`<span class="tag">seminata ${fmt(D)}</span>${T?`<span class="tag g">${s.tr?'trapiantata':'trapianto dal'} ${fmt(T)}</span>`:''}<span class="tag">raccolta ~${fmt(H)}</span>`}
+    const kg=kgOf(s),n=+s.n||0,fo=s.foto||[];
+    const extra=(n?`<span class="tag">${n} piantine</span>`:'')+(kg?`<span class="tag g">${kgf(kg)} · ${eur(kg*price(c.id))}</span>`:'')+(fo.length?`<span class="tag">${fo.length} foto</span>`:'');
+    return`<details class="ent" data-ent="${s.id}" ${OPEN.has(s.id)?'open':''}><summary><div class="it">${dot(c)}<div class="nm">${c.n}<small>${s.k==='sem'?'in semenzaio':'in piena terra'}</small></div>${info}${extra}</div></summary>
+    <div class="ed">
+      <div class="row"><label>Piantine messe a dimora<input type="number" min="0" step="1" inputmode="numeric" data-n="${s.id}" value="${n||''}" placeholder="0"></label></div>
+      <div><div class="row"><label>Data raccolta<input type="date" id="rd-${s.id}" value="${ymd(cur)}"></label><label>Kg raccolti<input type="text" inputmode="decimal" id="rk-${s.id}" placeholder="es. 2,5"></label><button class="btn solid" data-addkg="${s.id}">Aggiungi raccolta</button></div>
+        <p style="margin:8px 0 6px;font-size:15px">Totale: <span class="val">${kgf(kg)}</span> × ${eur(price(c.id))}/kg = <span class="val">${eur(kg*price(c.id))}</span>${n&&kg?` · ${kgf(kg/n)} per piantina`:''}</p>
+        <div class="hv">${(s.rac||[]).map((r,i)=>`<span>${fmt(pd(r.d))}: ${kgf(+r.kg)}<button data-delkg="${s.id}" data-i="${i}" aria-label="Togli raccolta">×</button></span>`).join('')}</div></div>
+      <div><div class="ph" id="ph-${s.id}">${fo.map((f,i)=>`<figure><img data-src="${f.id}" data-k="${f.k}" alt="Foto di ${c.n}"><button data-delph="${s.id}" data-i="${i}" aria-label="Elimina foto">×</button></figure>`).join('')}</div>
+        <label class="upl" style="margin-top:8px">+ Allega foto<input type="file" accept="image/*" multiple data-up="${s.id}"></label></div>
+      <div class="row">${s.tr?`<button class="btn del" data-untr="${s.id}">Annulla trapianto</button>`:''}${s.piano?`<button class="btn solid" data-done="${s.id}">Segna come seminata</button>`:''}<button class="btn del" data-del="${s.id}">Elimina semina</button></div>
+    </div></details>`}).join(''):'<p class="empty">Ancora nessuna semina registrata.</p>';
+  loadImgs()}
+
+/* ---------- raccolto e guadagno ---------- */
+function renderRes(){const agg={};
+  for(const s of st.S){if(!byId[s.c])continue;const a=agg[s.c]||(agg[s.c]={n:0,kg:0});a.n+=+s.n||0;a.kg+=kgOf(s)}
+  for(const id of Object.keys(st.bus||{}))if(byId[id]&&busT(id)>0&&!agg[id])agg[id]={n:0,kg:0};
+  const ids=Object.keys(agg).sort((a,b)=>agg[b].kg*price(b)-agg[a].kg*price(a));
+  let tn=0,tk=0,tv=0,tc=0,tb=0;ids.forEach(id=>{tn+=agg[id].n;tk+=agg[id].kg;tv+=agg[id].kg*price(id);tc+=agg[id].n*acq(id);tb+=busT(id)});const tsp=(st.spese||[]).reduce((a,x)=>a+(+x.e||0),0);renderSpese(tsp);
+  const mx=Math.max(...ids.map(id=>agg[id].kg*price(id)),1);
+  document.getElementById('kpi').innerHTML=`<div><span>Guadagno netto</span><b>${eur(tv-tc-tb-tsp)}</b><span>vendita ${eur(tv)} − piantine ${eur(tc)} − semi ${eur(tb)} − spese ${eur(tsp)}</span></div><div><span>Valore del raccolto</span><b>${eur(tv)}</b><span>ai prezzi di vendita</span></div><div><span>Spese totali</span><b>${eur(tc+tb+tsp)}</b><span>piantine ${eur(tc)} · semi in busta ${eur(tb)} · altre spese ${eur(tsp)}</span></div><div><span>Raccolto totale</span><b>${kgf(tk)}</b></div><div><span>Piantine messe a dimora</span><b>${tn}</b></div><div><span>Resa media</span><b>${tn?kgf(tk/tn):'–'}</b><span>per piantina</span></div>`;
+  document.getElementById('resT').innerHTML=ids.length?`<thead><tr><th>Coltura</th><th class="r">Piantine</th><th class="r">Raccolto</th><th class="r">Acquisto € a piantina</th><th class="r">Bustine di semi</th><th class="r">€ a bustina</th><th class="r">Vendita €/kg</th><th class="r">Valore</th><th class="r">Guadagno</th></tr></thead><tbody>${ids.map(id=>{const a=agg[id],v=a.kg*price(id),co=a.n*acq(id)+busT(id);return`<tr><td><b>${byId[id].n}</b><div class="bar" style="width:${Math.max(2,v/mx*100)}%"></div></td><td class="r">${a.n||'–'}</td><td class="r">${kgf(a.kg)}</td><td class="r"><input type="text" inputmode="decimal" data-acq="${id}" value="${String(acq(id)).replace('.',',')}" aria-label="Prezzo di acquisto a piantina ${byId[id].n}"></td><td class="r"><input type="text" inputmode="numeric" data-busq="${id}" value="${busQ(id)||''}" placeholder="0" aria-label="Bustine comprate ${byId[id].n}"></td><td class="r"><input type="text" inputmode="decimal" data-busp="${id}" value="${busP(id)?String(busP(id)).replace('.',','):''}" placeholder="0,00" aria-label="Prezzo a bustina ${byId[id].n}"></td><td class="r"><input type="text" inputmode="decimal" data-pr="${id}" value="${String(price(id)).replace('.',',')}" aria-label="Prezzo al kg ${byId[id].n}"></td><td class="r">${eur(v)}</td><td class="r val" style="${v-co<0?'color:var(--tom)':''}">${eur(v-co)}</td></tr>`}).join('')}</tbody>`:'<tbody><tr><td class="empty">Nessun dato ancora. In «Le mie semine» apri una semina e inserisci piantine e kg raccolti.</td></tr></tbody>'}
+
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function renderSpese(tot){const L=[...(st.spese||[])].sort((a,b)=>b.d.localeCompare(a.d));const cat={};L.forEach(x=>cat[x.c]=(cat[x.c]||0)+(+x.e||0));
+  document.getElementById('spT2').innerHTML=L.length?`<thead><tr><th>Data</th><th>Categoria</th><th>Descrizione</th><th class="r">Importo</th><th></th></tr></thead><tbody>${L.map(x=>`<tr><td>${fmt(pd(x.d))}</td><td>${esc(x.c)}</td><td>${esc(x.t||'')}</td><td class="r">${eur(+x.e)}</td><td class="r"><button class="btn del" data-delsp="${esc(x.id)}" aria-label="Elimina spesa">×</button></td></tr>`).join('')}<tr><td colspan="3"><b>Totale</b> <span style="color:var(--mute);font-size:14px">${Object.entries(cat).map(([k,v])=>esc(k)+' '+eur(v)).join(' · ')}</span></td><td class="r val">${eur(tot)}</td><td></td></tr></tbody>`:'<tbody><tr><td class="empty">Nessuna spesa registrata.</td></tr></tbody>'}
+/* ---------- foto ---------- */
+let assetsNS=null;const URLS={};
+function idb(){return new Promise((ok,ko)=>{const r=indexedDB.open('orto-foto',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)})}
+async function idbPut(k,b){const d=await idb();return new Promise((ok,ko)=>{const t=d.transaction('f','readwrite');t.objectStore('f').put(b,k);t.oncomplete=ok;t.onerror=()=>ko(t.error)})}
+async function idbGet(k){const d=await idb();return new Promise(ok=>{const q=d.transaction('f').objectStore('f').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)})}
+async function idbDel(k){try{const d=await idb();d.transaction('f','readwrite').objectStore('f').delete(k)}catch(e){}}
+async function shrink(file){try{const bm=await createImageBitmap(file,{imageOrientation:'from-image'});const s=Math.min(1,1600/Math.max(bm.width,bm.height));const cv=document.createElement('canvas');cv.width=Math.round(bm.width*s);cv.height=Math.round(bm.height*s);cv.getContext('2d').drawImage(bm,0,0,cv.width,cv.height);return await new Promise(r=>cv.toBlob(r,'image/jpeg',.85))}catch(e){return file}}
+async function srcOf(f){if(URLS[f.id])return URLS[f.id];if(f.k==='c')return URLS[f.id]='/_blob/'+encodeURIComponent(f.id);const b=await idbGet(f.id);return b?URLS[f.id]=URL.createObjectURL(b):''}
+function loadImgs(){document.querySelectorAll('img[data-src]').forEach(async im=>{const u=await srcOf({id:im.dataset.src,k:im.dataset.k});if(u)im.src=u})}
+async function upload(sid,files){const s=st.S.find(x=>x.id===sid);if(!s)return;s.foto=s.foto||[];toast('Carico le foto…');
+  for(const f of files){const b=await shrink(f);try{if(assetsNS){const r=await assetsNS.upload(b);s.foto.push({id:r.id,k:'c'})}else{const id='f'+uid();await idbPut(id,b);s.foto.push({id,k:'l'})}}catch(e){toast('Foto non salvata: '+(e&&e.message||'errore'));return}}
+  OPEN.add(sid);save();renderSem();toast(files.length>1?files.length+' foto allegate':'Foto allegata')}
+
+/* ---------- azioni ---------- */
+let last=null;
+const toastEl=document.getElementById('toast');let tt=0;
+function toast(t,undo){last=undo;document.getElementById('toastT').textContent=t;document.getElementById('undo').style.display=undo?'':'none';toastEl.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('on'),5000)}
+document.getElementById('undo').onclick=()=>{if(last){st=last;last=null;save();render()}toastEl.classList.remove('on')};
+const snap=()=>JSON.parse(JSON.stringify(st));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.ent){d.open?OPEN.add(d.dataset.ent):OPEN.delete(d.dataset.ent)}if(d.dataset&&d.dataset.cid){d.open?COPEN.add(d.dataset.cid):COPEN.delete(d.dataset.cid)}},true);
+const lb=document.getElementById('lb');lb.onclick=()=>lb.classList.remove('on');
+document.addEventListener('keydown',e=>{if(e.key==='Escape')lb.classList.remove('on')});
+document.addEventListener('click',e=>{const im=e.target.closest('.ph img');if(im&&im.src){document.getElementById('lbImg').src=im.src;lb.classList.add('on');return}
+  const b=e.target.closest('button');if(!b)return;const prev=snap();
+  if(b.dataset.delsp){st.spese=(st.spese||[]).filter(x=>x.id!==b.dataset.delsp);save();renderRes();toast('Spesa eliminata',prev);return}
+  if(b.dataset.trd){const s=st.S.find(x=>x.id===b.dataset.trd);if(s){s.tr=ymd(cur);save();render();toast(`${byId[s.c].n}: trapianto del ${fmt(cur)} registrato`,prev)}return}
+  if(b.dataset.untr){const s=st.S.find(x=>x.id===b.dataset.untr);if(s){delete s.tr;save();render();toast('Trapianto annullato',prev)}return}
+  if(b.dataset.addkg){const id=b.dataset.addkg,s=st.S.find(x=>x.id===id),k=parseFloat((document.getElementById('rk-'+id).value||'').replace(',','.')),d=document.getElementById('rd-'+id).value||ymd(cur);
+    if(!s||!(k>0)){toast('Scrivi quanti kg hai raccolto');return}s.rac=s.rac||[];s.rac.push({d,kg:k});s.rac.sort((a,b)=>a.d.localeCompare(b.d));OPEN.add(id);save();render();toast(`${byId[s.c].n}: +${kgf(k)} (${eur(k*price(s.c))})`,prev);return}
+  if(b.dataset.delkg){const s=st.S.find(x=>x.id===b.dataset.delkg);if(s){s.rac.splice(+b.dataset.i,1);save();render();toast('Raccolta tolta',prev)}return}
+  if(b.dataset.delph){const s=st.S.find(x=>x.id===b.dataset.delph);if(s){const[f]=s.foto.splice(+b.dataset.i,1);save();render();
+    toast('Foto eliminata');if(f.k==='l')idbDel(f.id);else if(assetsNS)assetsNS.delete(f.id).catch(()=>{})}return}
+  if(b.dataset.sow){const c=byId[b.dataset.sow];st.S.push({id:uid(),c:c.id,k:b.dataset.k,d:ymd(cur)});toast(`${c.n}: semina del ${fmt(cur)} registrata`,prev)}
+  else if(b.dataset.done){const s=st.S.find(x=>x.id===b.dataset.done);if(s){s.piano=false;s.d=ymd(cur)<s.d?s.d:ymd(cur);toast(`${byId[s.c].n}: semina segnata come fatta`,prev)}}
+  else if(b.dataset.del){st.S=st.S.filter(x=>x.id!==b.dataset.del);toast('Semina eliminata',prev)}
+  else if(b.dataset.plan){st.S.push({id:uid(),c:b.dataset.plan,k:'sem',d:b.dataset.d,piano:true});toast(`Promemoria aggiunto per il ${fmt(pd(b.dataset.d))}`,prev)}
+  else return;save();render()});
+document.getElementById('pAdd').onclick=()=>{const c=byId[pC.value],S=add(pd(pT.value),-c.wk*7),prev=snap();st.S.push({id:uid(),c:c.id,k:'sem',d:ymd(S),piano:true});save();render();toast(`Promemoria: semina ${c.n.toLowerCase()} il ${fmt(S)}`,prev)};
+function keepFocus(fn){const a=document.activeElement,v=a&&a.closest&&a.closest('.view');let sel=null;if(a&&a.dataset){for(const k of['acq','pr','n','busq','busp'])if(a.dataset[k]){sel=`[data-${k}="${a.dataset[k]}"]`;break}}
+  const val=a&&a.value,ss=a&&a.selectionStart;fn();if(sel&&v){const n=v.querySelector(sel);if(n&&n!==a){n.value=val;n.focus();try{n.setSelectionRange(ss,ss)}catch(e){}}}}
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.n){const s=st.S.find(x=>x.id===t.dataset.n);if(s){s.n=Math.max(0,parseInt(t.value)||0);OPEN.add(s.id);save();setTimeout(()=>{renderSem();renderRes()})}return}
+  if(t.dataset.busq||t.dataset.busp){const id=t.dataset.busq||t.dataset.busp,v=parseFloat(String(t.value).replace(',','.'));st.bus=st.bus||{};const o=st.bus[id]||{};if(t.dataset.busq)o.q=v>0?Math.round(v):0;else o.p=v>0?v:0;st.bus[id]=o;save();setTimeout(()=>keepFocus(()=>{renderRes();renderColt()}));return}
+  if(t.dataset.acq){const v=parseFloat(String(t.value).replace(',','.'));st.acq=st.acq||{};if(v>=0)st.acq[t.dataset.acq]=v;else delete st.acq[t.dataset.acq];save();setTimeout(()=>keepFocus(()=>{renderRes();renderColt()}));return}
+  if(t.dataset.pr){const v=parseFloat(String(t.value).replace(',','.'));st.prezzi=st.prezzi||{};if(v>=0)st.prezzi[t.dataset.pr]=v;else delete st.prezzi[t.dataset.pr];save();setTimeout(()=>keepFocus(()=>{renderRes();renderSem();renderColt()}));return}
+  if(t.dataset.up){const f=[...t.files];t.value='';if(f.length)upload(t.dataset.up,f);return}
+  if(t.dataset.mine){const id=t.dataset.mine;st.mie=t.checked?[...new Set([...st.mie,id])]:st.mie.filter(x=>x!==id);save();renderOggi();renderPlan();renderCal()}});
+document.getElementById('soloMie').onchange=e=>{st.solo=e.target.checked;save();renderOggi();renderCal()};
+document.getElementById('zona').onchange=e=>{st.zona=e.target.value;save();render()};
+document.getElementById('q').oninput=renderColt;
+pC.onchange=()=>{defT();renderPlan()};pT.onchange=renderPlan;
+const go=d=>{cur=d;render()};
+document.getElementById('prev').onclick=()=>go(add(cur,-1));
+document.getElementById('next').onclick=()=>go(add(cur,1));
+document.getElementById('today').onclick=()=>go(pd(ymd(new Date())));
+document.getElementById('pick').onchange=e=>{if(e.target.value)go(pd(e.target.value))};
+
+function render(){const t=pd(ymd(new Date())),g=diff(cur,t);
+  document.getElementById('dayTitle').textContent=g===0?'Oggi':g===1?'Domani':g===-1?'Ieri':cur.toLocaleDateString('it-IT',{weekday:'long'});
+  document.getElementById('daySub').textContent=fmtL(cur)+' '+cur.getFullYear()+' · '+ZN[st.zona];
+  document.getElementById('pick').value=ymd(cur);document.getElementById('zona').value=st.zona;document.getElementById('soloMie').checked=st.solo;
+  renderOggi();renderCal();renderColt();renderPlan();renderSem();renderRes()}
+
+const VIEWS=['oggi','calendario','colture','pianifica','semine','raccolto'];
+function route(){const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'oggi';
+  VIEWS.forEach(x=>document.getElementById('v-'+x).classList.toggle('on',x===v));
+  document.querySelectorAll('#tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}
+window.addEventListener('hashchange',route);
+/* backup (app Windows e uso senza account) */
+if(window.claude&&window.claude.use)document.getElementById('bkTools').style.display='none';
+document.getElementById('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(st,null,1)],{type:'application/json'}));a.download='orto-backup-'+ymd(new Date())+'.json';document.body.appendChild(a);a.click();a.remove();toast('Backup esportato (le foto restano nell\'app)')};
+document.getElementById('imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const x=JSON.parse(await f.text());if(!Array.isArray(x.S))throw 0;const prev=snap();st=Object.assign({zona:'nord',mie:[],S:[],solo:false,prezzi:{}},x);save();render();toast('Backup importato',prev)}catch(err){toast('File di backup non valido')}};
+document.getElementById('spF').addEventListener('submit',e=>{e.preventDefault();const v=parseFloat((document.getElementById('spE').value||'').replace(',','.'));if(!(v>0)){toast('Scrivi l\'importo della spesa');return}
+  const prev=snap();st.spese=st.spese||[];st.spese.push({id:uid(),d:document.getElementById('spD').value||ymd(new Date()),c:document.getElementById('spC').value,t:document.getElementById('spT').value.trim().slice(0,80),e:v});
+  document.getElementById('spE').value='';document.getElementById('spT').value='';save();renderRes();toast('Spesa di '+eur(v)+' aggiunta',prev)});
+document.getElementById('spD').value=ymd(new Date());
+defT();route();render();
+
+/* ---------- salvataggio nell'account ---------- */
+(async()=>{try{if(!window.claude||!claude.use)return;claude.use('assets').then(a=>{assetsNS=a}).catch(()=>{});const[d,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(!d||!u)return;
+  const id=await u.id();if(!id)return;db=d;const r=db.collection('data/users/'+id).doc('orto');
+  let done=false;const to=setTimeout(()=>{if(!done)sync('Account non raggiungibile: dati tenuti su questo dispositivo.')},10000);
+  const s=await r.get();done=true;clearTimeout(to);
+  if(s.exists){const x=s.data();st=Object.assign({zona:'nord',mie:[],S:[],solo:false,prezzi:{}},JSON.parse(JSON.stringify(x)));try{localStorage.setItem('orto.v1',JSON.stringify(st))}catch(e){}render()}
+  ref=r;sync('Dati salvati nel tuo account: li ritrovi su tutti i dispositivi.')}catch(e){}})();
+}
+</script>
+</body>
+</html>

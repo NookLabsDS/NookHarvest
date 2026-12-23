@@ -1,0 +1,10 @@
+NOOKHARVEST - app per Windows (NookLabs)
+
+1. Estrai tutta la cartella (tasto destro sullo zip > Estrai tutto).
+2. Apri 'NookHarvest.exe'.
+3. Se Windows mostra 'Windows ha protetto il PC': clicca 'Ulteriori informazioni' > 'Esegui comunque'.
+   L'app non e' firmata digitalmente: e' normale per i programmi fatti in proprio.
+4. Per averla sul desktop: tasto destro su 'NookHarvest.exe' > Invia a > Desktop (crea collegamento).
+
+Dati e foto restano salvati su questo PC (anche quelli della versione 'Il mio orto').
+Per non perderli usa 'Esporta backup' nella scheda 'Raccolto e guadagno' (le foto non sono nel backup).

@@ -1,0 +1,18 @@
+{
+  "name": "nookharvest",
+  "productName": "NookHarvest",
+  "version": "1.0.0",
+  "description": "Agenda dell'orto giorno per giorno: semine, trapianti, raccolti, spese e guadagno.",
+  "author": "NookLabs",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "app/main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-packager . NookHarvest --platform=win32 --arch=x64 --out=dist --overwrite --icon=app/icon.ico --ignore=^/dist --ignore=^/scripts --ignore=^/.github"
+  },
+  "devDependencies": {
+    "@electron/packager": "^18.3.6",
+    "electron": "^33.4.11"
+  }
+}
